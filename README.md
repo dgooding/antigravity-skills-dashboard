@@ -36,6 +36,19 @@ node server.js --port 8080 --open  # Custom port
 PORT=8080 npm start                # Custom port via environment variable
 ```
 
+## macOS Desktop All-in-One Launcher
+
+You can run **Antigravity Skills Control** as a standalone macOS `.app` from Spotlight, Dock, or `~/Applications`:
+
+- **Option 1 — Download prebuilt `.app`**: Grab `Antigravity-Skills-Control-macOS.zip` from [GitHub Releases](https://github.com/dgooding/antigravity-skills-dashboard/releases), unzip, and drag **Antigravity Skills Control.app** into Applications.
+- **Option 2 — Build & install locally**:
+  ```bash
+  npm run install:mac
+  ```
+  This generates a custom macOS `.icns` app icon, bundles the server & UI inside `Antigravity Skills Control.app`, and installs it to `~/Applications/`.
+
+When launched, the `.app` automatically locates Node.js, starts the local server in the background (reusing it if already running), and opens the dashboard in a clean standalone desktop window.
+
 ## How It Works
 
 - Reads installed plugins from `~/.gemini/config/plugins/`, standalone skills from `~/.gemini/config/skills/`, global rules from `~/.gemini/config/rules/`, and built-in customizations from `~/.gemini/antigravity/builtin/`.
@@ -48,14 +61,16 @@ PORT=8080 npm start                # Custom port via environment variable
 
 ```text
 antigravity-skills-dashboard/
-├── server.js          # Zero-dependency Node.js HTTP server & atomic config manager
-├── package.json       # Scripts & CLI bin entry
+├── server.js                  # Zero-dependency Node.js HTTP server & atomic config manager
+├── package.json               # Scripts & CLI bin entry
+├── scripts/
+│   └── build-mac-app.sh       # Builds standalone macOS .app bundle + custom .icns icon
 ├── public/
-│   ├── index.html     # Dashboard layout & inspector drawer
-│   ├── styles.css     # Dark/Light theme styling
-│   └── app.js         # Client state, presets, sorting, search & inspector
+│   ├── index.html             # Dashboard layout & inspector drawer
+│   ├── styles.css             # Dark/Light theme styling
+│   └── app.js                 # Client state, presets, sorting, search & inspector
 └── docs/
-    └── screenshot.png # Dashboard preview
+    └── screenshot.png         # Dashboard preview
 ```
 
 ## License

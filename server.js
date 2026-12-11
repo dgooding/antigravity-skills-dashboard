@@ -400,6 +400,16 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${HOST}:${PORT}`);
     const pathname = url.pathname;
 
+    if (req.method === 'GET' && pathname === '/api/health') {
+      return sendJson(res, 200, { ok: true, pid: process.pid, port: PORT });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/shutdown') {
+      sendJson(res, 200, { ok: true, message: 'Server shutting down' });
+      setTimeout(() => process.exit(0), 150);
+      return;
+    }
+
     if (req.method === 'GET' && pathname === '/api/inventory') {
       return sendJson(res, 200, getInventory());
     }

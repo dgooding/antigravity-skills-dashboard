@@ -1,14 +1,16 @@
 {
   "name": "antigravity-skills-dashboard",
-  "version": "1.0.0",
-  "description": "Zero-dependency local web dashboard to inspect, sort, and toggle Google Antigravity plugins and skills.",
+  "version": "1.1.0",
+  "description": "Zero-dependency local web dashboard and macOS desktop launcher to inspect, sort, and toggle Google Antigravity plugins and skills.",
   "main": "server.js",
   "bin": {
     "antigravity-skills-dashboard": "server.js"
   },
   "scripts": {
     "start": "node server.js",
-    "open": "node server.js --open"
+    "open": "node server.js --open",
+    "build:mac": "bash scripts/build-mac-app.sh",
+    "install:mac": "bash scripts/build-mac-app.sh --install"
   },
   "keywords": [
     "antigravity",
