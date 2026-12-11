@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Skills Control</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L20.5 7V17L12 22L3.5 17V7L12 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 7L16.5 9.6V14.8L12 17.4L7.5 14.8V9.6L12 7Z" fill="currentColor" opacity="0.25"/>
+            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Antigravity Skills Control</h1>
+          <p class="brand-subtitle" id="config-path-label">Loading configuration…</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm hidden" id="restore-backup-btn" title="Restore config.json to its state before this session">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          Restore Backup
+        </button>
+        <button class="btn btn-ghost btn-sm" id="refresh-btn" title="Reload from disk">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          Refresh
+        </button>
+        <button class="btn btn-icon" id="theme-toggle-btn" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg id="theme-icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="notice-bar" id="reload-notice">
+      <div class="notice-content">
+        <span class="notice-dot"></span>
+        <span>
+          Toggles write atomically to <code>~/.gemini/config/config.json</code> (with automatic backup).
+          <strong>Reload or restart Antigravity</strong> after making changes so the language server picks them up.
+        </span>
+      </div>
+      <button class="notice-close" id="dismiss-notice" aria-label="Dismiss notice">&times;</button>
+    </div>
+
+    <main class="main-content">
+      <!-- Stats Row -->
+      <section class="stats-grid" aria-label="Overview statistics">
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Enabled Plugins</span>
+            <span class="stat-badge accent" id="stat-plugins-pct">0%</span>
+          </div>
+          <div class="stat-value">
+            <span id="stat-enabled-plugins">0</span>
+            <span class="stat-total" id="stat-total-plugins">/ 0</span>
+          </div>
+          <div class="stat-bar"><div class="stat-bar-fill" id="stat-plugins-bar"></div></div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Active Plugin Skills</span>
+            <span class="stat-badge green" id="stat-skills-pct">0%</span>
+          </div>
+          <div class="stat-value">
+            <span id="stat-enabled-skills">0</span>
+            <span class="stat-total" id="stat-total-skills">/ 0</span>
+          </div>
+          <div class="stat-bar"><div class="stat-bar-fill green" id="stat-skills-bar"></div></div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Built-in Core Skills</span>
+            <span class="stat-badge neutral">Always On</span>
+          </div>
+          <div class="stat-value">
+            <span id="stat-builtin-skills">0</span>
+            <span class="stat-total">skills</span>
+          </div>
+          <div class="stat-sub" id="stat-all-active-total">0 total active skills</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Active MCP &amp; Rules</span>
+            <span class="stat-badge purple">Live Config</span>
+          </div>
+          <div class="stat-value">
+            <span id="stat-mcp-count">0</span>
+            <span class="stat-total">MCP</span>
+          </div>
+          <div class="stat-sub" id="stat-rules-count">0 global rules</div>
+        </div>
+      </section>
+
+      <!-- Presets Strip -->
+      <section class="presets-bar" aria-label="Quick profiles">
+        <div class="presets-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Quick Profiles
+        </div>
+        <div class="presets-actions">
+          <button class="preset-chip" data-preset="dev">Dev &amp; Productivity</button>
+          <button class="preset-chip" data-preset="workspace">Google Workspace</button>
+          <button class="preset-chip" data-preset="science">Science Suite</button>
+          <button class="preset-chip" data-preset="minimal">Minimal Core</button>
+          <span class="presets-divider"></span>
+          <button class="preset-chip preset-on" data-preset="all-on" id="preset-all-on">Enable All</button>
+          <button class="preset-chip preset-off" data-preset="all-off" id="preset-all-off">Disable All</button>
+        </div>
+      </section>
+
+      <!-- Controls Bar -->
+      <section class="controls-bar">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="plugins" role="tab" aria-selected="true">
+            Plugins <span class="tab-count" id="tab-count-plugins">0</span>
+          </button>
+          <button class="tab" data-tab="skills" role="tab" aria-selected="false">
+            All Skills <span class="tab-count" id="tab-count-skills">0</span>
+          </button>
+          <button class="tab" data-tab="builtin" role="tab" aria-selected="false">
+            Built-in <span class="tab-count" id="tab-count-builtin">0</span>
+          </button>
+          <button class="tab" data-tab="rules" role="tab" aria-selected="false">
+            Rules <span class="tab-count" id="tab-count-rules">0</span>
+          </button>
+        </div>
+
+        <div class="search-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="search-input" placeholder="Search plugins, skills, or descriptions… (Press /)" autocomplete="off" />
+          <button class="search-clear hidden" id="search-clear" aria-label="Clear search">&times;</button>
+        </div>
+      </section>
+
+      <!-- Filter Pills -->
+      <section class="filters-row" id="filters-row">
+        <div class="filter-group" id="status-filters">
+          <button class="pill active" data-status="all">All Status</button>
+          <button class="pill" data-status="enabled">Enabled</button>
+          <button class="pill" data-status="disabled">Disabled</button>
+        </div>
+        <div class="filter-group" id="category-filters"></div>
+        <div class="sort-wrap">
+          <label for="sort-select" class="sort-label">Sort:</label>
+          <select id="sort-select" class="sort-select" aria-label="Sort plugins">
+            <option value="name">Name (A–Z)</option>
+            <option value="enabled-first">Enabled First</option>
+            <option value="disabled-first">Disabled First</option>
+            <option value="skills-desc">Most Skills</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Main Content Container -->
+      <section id="content-area" class="content-area" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- Slide-over Inspector Drawer -->
+  <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+  <aside class="drawer hidden" id="inspector-drawer" aria-label="Details inspector">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <span class="drawer-eyebrow" id="drawer-eyebrow">PLUGIN</span>
+        <h2 class="drawer-title" id="drawer-title">Details</h2>
+      </div>
+      <button class="btn btn-icon" id="drawer-close" aria-label="Close inspector">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
